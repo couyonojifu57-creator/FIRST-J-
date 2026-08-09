@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>睡眠反応性チェック｜FIRST</title>
+<style>
+  :root{
+    --navy-deep:#16233F;
+    --navy:#1E3A5F;
+    --teal:#1FA9A0;
+    --teal-soft:#E4F5F3;
+    --orange:#F2863E;
+    --orange-soft:#FCEBDD;
+    --bg:#F4F6FA;
+    --card:#FFFFFF;
+    --line:#E3E8F0;
+    --text:#16233F;
+    --muted:#5A6B85;
+    --shadow:0 6px 22px rgba(22,35,63,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Meiryo","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);
+    line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px 120px}
+
+  /* header */
+  header{
+    background:linear-gradient(135deg,var(--navy-deep),var(--navy));
+    color:#fff;padding:34px 18px 30px;text-align:center;
+    border-radius:0 0 26px 26px;
+  }
+  header .eyebrow{
+    display:inline-block;font-size:.72rem;letter-spacing:.18em;
+    color:var(--teal);background:rgba(31,169,160,.16);
+    padding:5px 12px;border-radius:99px;margin-bottom:12px;font-weight:700;
+  }
+  header h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:.02em}
+  header .sub{font-size:.82rem;color:#B9C6DD;letter-spacing:.04em;margin:0}
+
+  /* intro card */
+  .intro{
+    background:var(--card);border-radius:18px;box-shadow:var(--shadow);
+    padding:20px 22px;margin-top:-18px;position:relative;z-index:2;
+  }
+  .intro h2{font-size:1rem;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .intro h2 .en{font-size:.7rem;color:var(--muted);font-weight:400;letter-spacing:.04em}
+  .intro p{font-size:.86rem;color:var(--muted);margin:6px 0 0}
+  .intro .stem{
+    margin-top:14px;padding:12px 14px;background:var(--teal-soft);
+    border-radius:12px;font-size:.9rem;font-weight:700;color:var(--navy);
+    border-left:4px solid var(--teal);
+  }
+
+  /* progress */
+  .progress-bar{
+    position:sticky;top:0;z-index:20;background:rgba(244,246,250,.92);
+    backdrop-filter:blur(6px);padding:12px 0 8px;margin-top:22px;
+  }
+  .progress-track{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress-fill{height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--teal),var(--orange));transition:width .35s ease}
+  .progress-label{font-size:.74rem;color:var(--muted);margin-top:6px;text-align:right;font-weight:700}
+
+  /* question */
+  .q{
+    background:var(--card);border-radius:16px;box-shadow:var(--shadow);
+    padding:18px 18px 14px;margin-top:14px;border:1px solid transparent;
+    transition:border-color .2s;
+  }
+  .q.answered{border-color:var(--teal)}
+  .q .qhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .q .num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;
+    background:var(--navy);color:#fff;font-weight:700;font-size:.9rem;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .q.answered .num{background:var(--teal)}
+  .q .qtext{font-size:.94rem;font-weight:700;padding-top:3px}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .opt{position:relative}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt label{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;padding:10px 4px;border:1.5px solid var(--line);border-radius:11px;
+    cursor:pointer;text-align:center;min-height:64px;transition:all .15s;
+    background:#fff;
+  }
+  .opt label .v{font-size:1.05rem;font-weight:800;color:var(--muted)}
+  .opt label .t{font-size:.64rem;color:var(--muted);line-height:1.3}
+  .opt input:checked + label{
+    border-color:var(--teal);background:var(--teal-soft);
+    box-shadow:0 0 0 3px rgba(31,169,160,.14);
+  }
+  .opt input:checked + label .v{color:var(--teal)}
+  .opt input:checked + label .t{color:var(--navy)}
+  .opt input:focus-visible + label{outline:3px solid var(--orange);outline-offset:2px}
+
+  /* action */
+  .cta-wrap{margin-top:24px;text-align:center}
+  .cta{
+    width:100%;padding:16px;border:none;border-radius:14px;
+    background:var(--orange);color:#fff;font-size:1rem;font-weight:800;
+    font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(242,134,62,.35);
+    transition:transform .12s,opacity .2s,background .2s;letter-spacing:.04em;
+  }
+  .cta:hover{transform:translateY(-1px)}
+  .cta:disabled{background:#C3CCDA;box-shadow:none;cursor:not-allowed;transform:none}
+  .cta-hint{font-size:.76rem;color:var(--muted);margin-top:10px}
+
+  /* result */
+  .result{
+    background:var(--card);border-radius:20px;box-shadow:var(--shadow);
+    padding:26px 22px;margin-top:24px;display:none;
+  }
+  .result.show{display:block;animation:rise .4s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .result .rlabel{text-align:center;font-size:.74rem;letter-spacing:.16em;color:var(--muted);font-weight:700}
+  .score-big{text-align:center;font-size:3.4rem;font-weight:800;line-height:1;margin:6px 0 2px;color:var(--navy)}
+  .score-big span{font-size:1.1rem;color:var(--muted);font-weight:700}
+  .band{
+    text-align:center;display:inline-block;margin:8px auto 0;padding:6px 18px;
+    border-radius:99px;font-weight:800;font-size:.95rem;
+  }
+  .band-wrap{text-align:center}
+
+  /* meter */
+  .meter{margin:26px 4px 8px}
+  .meter-track{
+    position:relative;height:16px;border-radius:99px;
+    background:linear-gradient(90deg,#2FB6AC 0%,#7DC98F 42%,var(--orange) 62%,#E45D4E 100%);
+  }
+  .meter-cut{
+    position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--navy-deep);
+  }
+  .meter-cut::after{
+    content:"cutoff 18";position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+    font-size:.58rem;color:var(--navy-deep);white-space:nowrap;font-weight:700;
+  }
+  .meter-marker{
+    position:absolute;top:50%;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:3px solid var(--navy);transform:translate(-50%,-50%);
+    box-shadow:0 2px 8px rgba(0,0,0,.2);transition:left 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .meter-scale{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted);margin-top:12px}
+
+  .interp{
+    margin-top:22px;padding:16px 18px;border-radius:13px;
+    background:var(--bg);font-size:.88rem;color:var(--navy);
+  }
+  .interp strong{color:var(--orange)}
+  .rbtns{display:flex;gap:10px;margin-top:20px}
+  .rbtn{
+    flex:1;padding:13px;border-radius:12px;font-family:inherit;font-weight:700;
+    font-size:.88rem;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--navy);
+    transition:all .15s;
+  }
+  .rbtn:hover{border-color:var(--teal);color:var(--teal)}
+  .rbtn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .rbtn.primary:hover{background:var(--navy-deep);color:#fff}
+
+  footer{margin-top:26px;font-size:.72rem;color:var(--muted);line-height:1.7;padding:0 4px}
+  footer .disc{padding:12px 14px;background:#fff;border-radius:12px;border:1px dashed var(--line)}
+
+  @media (max-width:420px){
+    .opt label{min-height:70px}
+    .opt label .t{font-size:.6rem}
+    header h1{font-size:1.4rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="eyebrow">SLEEP REACTIVITY</span>
+  <h1>睡眠反応性チェック</h1>
+  <p class="sub">FIRST — Ford Insomnia Response to Stress Test</p>
+</header>
+
+<div class="wrap">
+
+  <section class="intro">
+    <h2>睡眠反応性とは？ <span class="en">/ trait vulnerability</span></h2>
+    <p>ストレスによって睡眠がどれだけ乱れやすいか、という「体質的な傾向」です。反応性が高い人は、ストレス下で不眠を発症しやすいことが知られています（現在の不眠症状の有無とは別の指標）。</p>
+    <div class="stem">Q. 次の状況を体験したとき、あなたはどのくらい眠りにくくなると思いますか？（最近その状況を体験していなくても、当てはまると思う番号を選んでください）</div>
+  </section>
+
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="fill"></div></div>
+    <div class="progress-label" id="plabel">0 / 9 回答</div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="cta-wrap">
+    <button class="cta" id="calc" disabled>結果を見る</button>
+    <div class="cta-hint" id="hint">すべての項目に回答してください</div>
+  </div>
+
+  <section class="result" id="result">
+    <div class="rlabel">TOTAL SCORE</div>
+    <div class="score-big"><span id="scoreNum">–</span><span> / 36</span></div>
+    <div class="band-wrap"><span class="band" id="band"></span></div>
+
+    <div class="meter">
+      <div class="meter-track">
+        <div class="meter-cut" id="cut"></div>
+        <div class="meter-marker" id="marker" style="left:0%"></div>
+      </div>
+      <div class="meter-scale"><span>9</span><span>18</span><span>27</span><span>36</span></div>
+    </div>
+
+    <div class="interp" id="interp"></div>
+
+    <div class="rbtns">
+      <button class="rbtn" id="copy">結果をコピー</button>
+      <button class="rbtn primary" id="reset">やり直す</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="disc">
+      これは教育・セルフチェック目的のスクリーニングであり、診断ではありません。項目文・回答選択肢は <b>FIRST 日本語版（FIRST-J・岡島研究室 配布の正式版）</b> に準拠しています。合計9〜36点、点数が高いほど睡眠反応性（ストレスに対する睡眠の乱れやすさ）が高いことを示します。カットオフ18点は代表値で、研究により16〜19点の幅があります。正式な引用文献は配布資料・スライドに併記してください。
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  const items = [
+    "翌日、重要な会議がある前夜",
+    "日中にストレスを感じる出来事を体験した後",
+    "その日の夕方にストレスを感じる出来事を体験した後",
+    "日中に悪い知らせを受けた後",
+    "怖い映画や怖いテレビを見た後",
+    "仕事がうまくいかなかった後",
+    "口論した後",
+    "人前で話をしなければならなくなる前",
+    "翌日、休暇で出かける前夜"
+  ];
+  const opts = [
+    {v:1,t:"まったく\nそう思わない"},
+    {v:2,t:"少しは\nそう思う"},
+    {v:3,t:"まあまあ\nそう思う"},
+    {v:4,t:"非常に\nそう思う"}
+  ];
+  const answers = new Array(items.length).fill(null);
+
+  const qWrap = document.getElementById('questions');
+  items.forEach((text,i)=>{
+    const q = document.createElement('div');
+    q.className='q'; q.id='q'+i;
+    let optHtml = opts.map(o=>{
+      const id = `q${i}_${o.v}`;
+      return `<div class="opt">
+        <input type="radio" name="q${i}" id="${id}" value="${o.v}">
+        <label for="${id}"><span class="v">${o.v}</span><span class="t">${o.t.replace('\n','<br>')}</span></label>
+      </div>`;
+    }).join('');
+    q.innerHTML = `<div class="qhead"><div class="num">${i+1}</div><div class="qtext">${text}</div></div>
+      <div class="opts">${optHtml}</div>`;
+    qWrap.appendChild(q);
+  });
+
+  qWrap.addEventListener('change',e=>{
+    if(e.target.name && e.target.name.startsWith('q')){
+      const i = parseInt(e.target.name.slice(1));
+      answers[i] = parseInt(e.target.value);
+      document.getElementById('q'+i).classList.add('answered');
+      updateProgress();
+    }
+  });
+
+  function updateProgress(){
+    const done = answers.filter(a=>a!==null).length;
+    document.getElementById('fill').style.width = (done/items.length*100)+'%';
+    document.getElementById('plabel').textContent = `${done} / ${items.length} 回答`;
+    const btn = document.getElementById('calc');
+    const hint = document.getElementById('hint');
+    if(done===items.length){
+      btn.disabled=false; hint.textContent='お疲れさまでした。結果を確認できます';
+    }else{
+      btn.disabled=true; hint.textContent=`あと ${items.length-done} 項目`;
+    }
+  }
+
+  document.getElementById('calc').addEventListener('click',showResult);
+
+  function bandFor(score){
+    if(score>=18) return {label:'高い（High）',color:'#E45D4E',soft:'#FBE7E4'};
+    if(score>=16) return {label:'やや高い（Moderate）',color:'var(--orange)',soft:'var(--orange-soft)'};
+    return {label:'低い（Low）',color:'var(--teal)',soft:'var(--teal-soft)'};
+  }
+  function interpText(score){
+    if(score>=18) return `合計 <strong>${score}点</strong>。カットオフ(18点)以上で、<strong>睡眠反応性が高い</strong>傾向です。ストレス下で一時的な不眠が生じやすいタイプと考えられます。睡眠衛生や刺激制御、就寝前のクールダウン習慣が特に役立ちやすい層です。`;
+    if(score>=16) return `合計 <strong>${score}点</strong>。カットオフ手前ですが、ストレスに睡眠が反応しやすい傾向がややあります。繁忙期や大きな予定の前は、意識的にリズムを整えると安定しやすくなります。`;
+    return `合計 <strong>${score}点</strong>。睡眠反応性は<strong>低め</strong>で、ストレス下でも睡眠が比較的安定しやすいタイプと考えられます。`;
+  }
+
+  function showResult(){
+    const score = answers.reduce((a,b)=>a+b,0);
+    document.getElementById('scoreNum').textContent = score;
+    const b = bandFor(score);
+    const bandEl = document.getElementById('band');
+    bandEl.textContent = b.label;
+    bandEl.style.background = b.soft; bandEl.style.color = b.color;
+    document.getElementById('interp').innerHTML = interpText(score);
+    // meter: 9..36 mapped to 0..100
+    const pct = (score-9)/(36-9)*100;
+    const cutPct = (18-9)/(36-9)*100;
+    document.getElementById('cut').style.left = cutPct+'%';
+    const res = document.getElementById('result');
+    res.classList.add('show');
+    setTimeout(()=>{ document.getElementById('marker').style.left = pct+'%'; },60);
+    res.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  document.getElementById('reset').addEventListener('click',()=>{
+    answers.fill(null);
+    document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+    document.querySelectorAll('.q').forEach(q=>q.classList.remove('answered'));
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('marker').style.left='0%';
+    updateProgress();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  document.getElementById('copy').addEventListener('click',()=>{
+    const score = answers.reduce((a,b)=>a+b,0);
+    const b = bandFor(score);
+    const txt = `【睡眠反応性チェック / FIRST】\n合計 ${score} / 36 点\n判定: ${b.label.replace(/（.*?）/,'')}\n各項目: ${answers.join(', ')}\n※カットオフ18点。教育目的のセルフチェックです。`;
+    navigator.clipboard.writeText(txt).then(()=>{
+      const btn=document.getElementById('copy');
+      const o=btn.textContent; btn.textContent='コピーしました ✓';
+      setTimeout(()=>btn.textContent=o,1600);
+    });
+  });
+</script>
+</body>
+</html>
